@@ -1,0 +1,30 @@
+# Adaptive Training Agent configuration
+# Copy to config.yaml and adjust values.
+# Env vars override any value here (see .env.example for the mapping).
+
+# Garmin Sync integration (read-only, https://github.com/AlessandroAnnini/garmin-sync)
+garmin_sync:
+  db_path: /projects/garmin-sync/data/garmin.db
+  command: /projects/garmin-sync/.venv/bin/garmin-sync
+
+# Training database (relative to project root or absolute)
+db_path: data/adaptive-training.sqlite
+
+# Training parameters
+aggressiveness: balanced  # cautious | balanced | aggressive
+timezone: Europe/Rome
+bedtime: "23:00"  # must be quoted (YAML parses bare 23:00 as a number)
+
+# Calibration protocol
+calibration:
+  baseline_days: 7
+  recalibration_interval_days: 35
+  min_good_readings: 5
+
+# Telegram delivery
+telegram_chat_id: ""
+
+# Cron schedules (informational, used by SKILL.md for Hermes cron setup)
+cron:
+  morning: "30 7 * * *"
+  weekly: "0 19 * * 0"

@@ -1,0 +1,78 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "EngineOutput",
+  "type": "object",
+  "required": [
+    "date", "prescription", "readiness", "rule_triggered",
+    "warnings", "mesocycle", "calibration_due", "engine_version"
+  ],
+  "properties": {
+    "date": { "type": "string", "format": "date" },
+    "prescription": {
+      "type": "object",
+      "required": ["session_id", "name", "duration_min", "structure"],
+      "properties": {
+        "session_id": { "type": "string" },
+        "name": { "type": "string" },
+        "duration_min": { "type": "integer", "minimum": 0 },
+        "structure": { "type": "string" },
+        "target_zones": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "array",
+            "items": { "type": "integer" },
+            "minItems": 2,
+            "maxItems": 2
+          }
+        },
+        "equipment": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "modifier": { "type": ["string", "null"] },
+        "timing_constraint": { "type": ["string", "null"] }
+      }
+    },
+    "readiness": {
+      "type": "object",
+      "required": ["score", "biometric_score", "components"],
+      "properties": {
+        "score": { "type": "number", "minimum": 0, "maximum": 110 },
+        "biometric_score": { "type": "number", "minimum": 0, "maximum": 110 },
+        "subjective_score": { "type": ["number", "null"] },
+        "components": {
+          "type": "object",
+          "required": ["hrv", "sleep", "body_battery", "recovery_time", "rhr"],
+          "properties": {
+            "hrv": { "type": "object" },
+            "sleep": { "type": "object" },
+            "body_battery": { "type": "object" },
+            "recovery_time": { "type": "object" },
+            "rhr": { "type": "object" }
+          }
+        }
+      }
+    },
+    "rule_triggered": { "type": "string" },
+    "deviations_from_plan": { "type": ["string", "null"] },
+    "communication_hints": {
+      "type": "object",
+      "properties": {
+        "tone": { "type": "string" },
+        "lead_signal": { "type": "string" },
+        "warnings": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "warnings": { "type": "array", "items": { "type": "string" } },
+    "mesocycle": {
+      "type": ["object", "null"],
+      "properties": {
+        "week": { "type": "integer" },
+        "type": { "type": "string" }
+      }
+    },
+    "calibration_due": { "type": "boolean" },
+    "next_calibration_at": { "type": ["string", "null"], "format": "date" },
+    "engine_version": { "type": "string" }
+  }
+}

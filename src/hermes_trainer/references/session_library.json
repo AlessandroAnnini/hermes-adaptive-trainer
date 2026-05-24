@@ -1,0 +1,105 @@
+{
+  "Z2_treadmill_30": {
+    "name": "Zone 2 treadmill",
+    "duration_min": 30,
+    "structure": "5min Z1 -> 20min Z2 -> 5min Z1",
+    "target_zones_from_calibration": ["Z1", "Z2"],
+    "equipment": ["tapis_roulant", "polar_verity_sense"],
+    "category": "z2",
+    "stimulus": "aerobic_base"
+  },
+  "Z2_treadmill_20": {
+    "name": "Zone 2 short",
+    "duration_min": 20,
+    "structure": "3min Z1 -> 14min Z2 -> 3min Z1",
+    "target_zones_from_calibration": ["Z1", "Z2"],
+    "equipment": ["tapis_roulant", "polar_verity_sense"],
+    "category": "z2",
+    "stimulus": "aerobic_base_short"
+  },
+  "HIIT_4x4_short": {
+    "name": "4x4 short HIIT",
+    "duration_min": 23,
+    "structure": "5min Z1 warm-up -> 3x[4min Z4 / 2min Z1] -> 4min Z1 cool-down",
+    "execution_notes": "Treadmill-friendly because 4-minute work and 2-minute recovery give the belt time to change speed safely. Find your Z4 pace empirically.",
+    "target_zones_from_calibration": ["Z1", "Z4"],
+    "equipment": ["tapis_roulant", "polar_verity_sense"],
+    "category": "hiit",
+    "stimulus": "vo2max"
+  },
+  "HIIT_tabata_2cycle": {
+    "name": "Tabata 2-cycle (floor)",
+    "duration_min": 20,
+    "structure": "5min Z1 warm-up -> [8x(20s all-out / 10s rest)] -> 90s rest -> [8x(20s all-out / 10s rest)] -> 5min cool-down",
+    "movement_options": [
+      "rope skipping (preferred)",
+      "burpees",
+      "jumping jacks + high knees alternating rounds",
+      "kettlebell swings if 10kg available"
+    ],
+    "movement_selection_rule": "Pick ONE movement, do it for both cycles. Alternate weekly across the list.",
+    "target_zones_from_calibration": ["Z5"],
+    "equipment": ["rope", "polar_verity_sense"],
+    "category": "hiit",
+    "stimulus": "anaerobic_aerobic",
+    "treadmill_note": "Not done on treadmill."
+  },
+  "HIIT_40_20": {
+    "name": "40/20 intervals (floor)",
+    "duration_min": 22,
+    "structure": "5min Z1 warm-up -> [12x(40s hard / 20s easy)] -> 5min cool-down",
+    "movement_options": [
+      "rope skipping fast / slow alternation",
+      "high knees / march in place",
+      "kettlebell swings / breath reset"
+    ],
+    "movement_selection_rule": "Pick ONE movement for the whole session.",
+    "target_zones_from_calibration": ["Z5"],
+    "equipment": ["rope", "polar_verity_sense"],
+    "category": "hiit",
+    "stimulus": "vo2max",
+    "treadmill_note": "Not done on treadmill."
+  },
+  "Strength_A_upper": {
+    "name": "Strength A (upper + core)",
+    "duration_min": 25,
+    "structure": "5min mobility -> 3 rounds of [push-ups x10, bar row x10, KB press x8 each side, plank 30s] -> 2min stretch",
+    "equipment": ["bar_6kg", "dumbbells_1_10kg", "rope"],
+    "category": "strength",
+    "stimulus": "upper_body"
+  },
+  "Strength_B_lower": {
+    "name": "Strength B (lower + core)",
+    "duration_min": 25,
+    "structure": "5min mobility -> 3 rounds of [goblet squat x12, Romanian deadlift bar x10, lunge x10 each, glute bridge x15] -> 2min stretch",
+    "equipment": ["bar_6kg", "dumbbells_1_10kg"],
+    "category": "strength",
+    "stimulus": "lower_body"
+  },
+  "SUP_long_Z2": {
+    "name": "SUP long Zone 2",
+    "duration_min": 75,
+    "structure": "Free paddle, target avg HR in Z2",
+    "target_zones_from_calibration": ["Z2"],
+    "equipment": ["sup", "polar_verity_sense"],
+    "category": "z2",
+    "stimulus": "long_aerobic"
+  },
+  "Recovery_walk": {
+    "name": "Recovery walk",
+    "duration_min": 25,
+    "structure": "Easy walk, HR in Z1",
+    "target_zones_from_calibration": ["Z1"],
+    "equipment": [],
+    "category": "recovery",
+    "stimulus": "recovery"
+  },
+  "Rest": {
+    "name": "Rest day",
+    "duration_min": 0,
+    "structure": "Mobility / stretching if desired",
+    "equipment": [],
+    "category": "rest",
+    "stimulus": "rest"
+  }
+}
