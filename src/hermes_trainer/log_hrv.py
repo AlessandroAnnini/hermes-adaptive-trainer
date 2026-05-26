@@ -10,7 +10,7 @@ from ._shared import get_today_local, get_config
 
 def log_hrv(
     rmssd: float,
-    source: str = "h10",
+    source: str = "verity_sense",
     quality: str | None = None,
     hrv_date: date | None = None,
 ) -> dict:
@@ -41,7 +41,7 @@ def main(args: list[str] | None = None):
 
     parser = argparse.ArgumentParser(description="Log morning HRV reading")
     parser.add_argument("rmssd", type=float, help="rMSSD value in ms")
-    parser.add_argument("--source", default="h10",
+    parser.add_argument("--source", default="verity_sense",
                         choices=["h10", "verity_sense", "garmin_overnight", "manual"])
     parser.add_argument("--quality", default=None,
                         choices=["good", "fair", "poor"])
