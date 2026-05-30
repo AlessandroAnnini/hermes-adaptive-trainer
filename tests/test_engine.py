@@ -61,7 +61,7 @@ def _input(
     return EngineInput(
         today=TODAY, calibration=cal,
         weekly_plan_today=plan, garmin_today=garmin,
-        garmin_yesterday=None, morning_hrv=morning_hrv,
+        morning_hrv=morning_hrv,
         recent_events=events or [],
         aggressiveness=aggressiveness,
         now_local=now, bedtime_local=BEDTIME,
@@ -506,3 +506,35 @@ class TestDecide:
         out = engine.decide(inp)
         _validate_output(out)
         assert out["prescription"]["session_id"] == "Recovery_walk"
+
+    def test_missing_garmin_data_defaults_to_z2(self):
+        import dataclasses
+        inp = dataclasses.replace(
+            _input(morning_hrv=_hrv(52.0)), garmin_data_status="missing",
+        )
+        out = engine.decide(inp)
+        _validate_output(out)
+        assert out["rule_triggered"] == "hard_override_no_garmin_data"
+        assert out["prescription"]["session_id"] == "Z2_treadmill_30"
+
+    def test_stale_garmin_data_adds_warning(self):
+        import dataclasses
+        inp = dataclasses.replace(
+            _input(morning_hrv=_hrv(52.0)), garmin_data_status="stale",
+        )
+        out = engine.decide(inp)
+        _validate_output(out)
+        assert any("yesterday" in w.lower() for w in out["warnings"])
+
+    def test_event_overrides_win_over_missing_data(self):
+        import dataclasses
+        illness = UserEvent(
+            id=1, date=TODAY, event_type="illness",
+            effective_until=TODAY + timedelta(days=3),
+        )
+        inp = dataclasses.replace(
+            _input(events=[illness]), garmin_data_status="missing",
+        )
+        out = engine.decide(inp)
+        _validate_output(out)
+        assert out["prescription"]["session_id"] == "Rest"

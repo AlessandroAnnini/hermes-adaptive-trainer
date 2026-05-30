@@ -152,6 +152,7 @@ EventType = Literal[
     "missed_measurement", "injury", "other",
 ]
 WeekType = Literal["build", "push", "deload"]
+GarminDataStatus = Literal["fresh", "stale", "missing"]
 
 
 @dataclass(frozen=True)
@@ -215,7 +216,6 @@ class EngineInput:
     calibration: Calibration
     weekly_plan_today: str | None
     garmin_today: GarminDaily
-    garmin_yesterday: GarminDaily | None
     morning_hrv: MorningHRV | None
     recent_events: list[UserEvent]
     aggressiveness: Aggressiveness
@@ -224,6 +224,7 @@ class EngineInput:
     mesocycle: Mesocycle | None = None
     recent_morning_hrvs: list[MorningHRV] = field(default_factory=list)
     recent_garmin_days: list[GarminDaily] = field(default_factory=list)
+    garmin_data_status: GarminDataStatus = "fresh"
 
 
 @dataclass(frozen=True)

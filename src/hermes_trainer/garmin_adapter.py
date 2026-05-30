@@ -100,6 +100,27 @@ def _parse_garmin_row(target_date: date, data: dict) -> GarminDaily:
     )
 
 
+def normalize_activities(garmin_day: GarminDaily) -> list[dict]:
+    """Map garmin-sync activity entries to activity_log fields.
+
+    garmin-sync stores each activity with keys: type, duration_seconds,
+    distance_meters, avg_hr, max_hr (see garmin-sync client.py). The full
+    entry is preserved under "raw".
+    """
+    normalized = []
+    for act in garmin_day.activities:
+        dur = act.get("duration_seconds")
+        normalized.append({
+            "activity_type": act.get("type"),
+            "duration_sec": int(dur) if dur is not None else None,
+            "avg_hr": act.get("avg_hr"),
+            "max_hr": act.get("max_hr"),
+            "distance_m": act.get("distance_meters"),
+            "raw": act,
+        })
+    return normalized
+
+
 def _derive_recovery_hours(data: dict) -> float:
     """Derive recovery time from training readiness if available, else 0."""
     tr = data.get("training_readiness_score")

@@ -188,6 +188,14 @@ def hard_overrides(inp: EngineInput) -> Override | None:
     if _is_first_day_in_new_tz(inp.recent_events, inp.today):
         return Override("Recovery_walk", rule="hard_override_travel_day1")
 
+    # 3b. No Garmin data available -- conservative default (spec S15.5).
+    # Must precede the biometric checks below, which misfire on null fields.
+    if inp.garmin_data_status == "missing":
+        return Override(
+            "z2_only", rule="hard_override_no_garmin_data",
+            message="No Garmin data available -- defaulting to a conservative Z2 session.",
+        )
+
     # 4. Two consecutive days HRV < 85% baseline
     if _hrv_below_85_for_n_days(inp, n=2):
         return Override("Rest", rule="hard_override_hrv_chronic_low")
@@ -479,6 +487,10 @@ def decide(inp: EngineInput) -> dict:
         warnings.append(timing)
     if cal_due:
         warnings.append("Calibration is due -- say 'calibrate' when ready.")
+    if inp.garmin_data_status == "stale":
+        warnings.append(
+            "Using yesterday's Garmin data -- today's hasn't synced yet."
+        )
 
     # 8. Deviation from plan
     deviation = None

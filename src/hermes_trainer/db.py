@@ -476,20 +476,28 @@ def save_drift_signal(signal: dict, db_path: str | None = None) -> None:
 # --- Activity log ---
 
 
-def save_activity(activity: dict, db_path: str | None = None) -> None:
+def replace_activities_for_date(
+    date_str: str, activities: list[dict], db_path: str | None = None,
+) -> None:
+    """Store a day's activities idempotently (delete-then-insert by date).
+
+    Safe to call on every morning run: re-running for the same date replaces
+    that date's rows rather than duplicating them.
+    """
     conn = get_connection(db_path)
     try:
-        conn.execute(
-            "INSERT INTO activity_log "
-            "(date, activity_type, duration_sec, avg_hr, max_hr, distance_m, raw_json) "
-            "VALUES (?, ?, ?, ?, ?, ?, ?)",
-            (
-                activity["date"], activity.get("activity_type"),
-                activity.get("duration_sec"), activity.get("avg_hr"),
-                activity.get("max_hr"), activity.get("distance_m"),
-                json.dumps(activity.get("raw")) if activity.get("raw") else None,
-            ),
-        )
+        conn.execute("DELETE FROM activity_log WHERE date = ?", (date_str,))
+        for a in activities:
+            conn.execute(
+                "INSERT INTO activity_log "
+                "(date, activity_type, duration_sec, avg_hr, max_hr, distance_m, raw_json) "
+                "VALUES (?, ?, ?, ?, ?, ?, ?)",
+                (
+                    date_str, a.get("activity_type"), a.get("duration_sec"),
+                    a.get("avg_hr"), a.get("max_hr"), a.get("distance_m"),
+                    json.dumps(a.get("raw")) if a.get("raw") else None,
+                ),
+            )
         conn.commit()
     finally:
         conn.close()

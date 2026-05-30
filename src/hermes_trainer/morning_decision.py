@@ -34,16 +34,24 @@ def decide(target_date: date | None = None) -> dict:
 
     # 2. Fetch Garmin data
     garmin_today = garmin_adapter.fetch_garmin_day(target_date, auto_sync=True)
+    garmin_data_status = "fresh"
     if garmin_today is None:
-        yesterday = target_date - timedelta(days=1)
-        garmin_today = garmin_adapter.fetch_garmin_day(yesterday, auto_sync=False)
+        garmin_today = garmin_adapter.fetch_garmin_day(
+            target_date - timedelta(days=1), auto_sync=False,
+        )
         if garmin_today is None:
             from ._shared import GarminDaily
             garmin_today = GarminDaily(date=target_date)
+            garmin_data_status = "missing"
+        else:
+            garmin_data_status = "stale"
 
-    garmin_yesterday = garmin_adapter.fetch_garmin_day(
-        target_date - timedelta(days=1), auto_sync=False,
-    )
+    # Persist activities for drift detection (idempotent per date)
+    if garmin_data_status != "missing":
+        db.replace_activities_for_date(
+            garmin_today.date.isoformat(),
+            garmin_adapter.normalize_activities(garmin_today),
+        )
 
     # 3. Load morning HRV
     morning_hrvs = db.get_recent_morning_hrvs(target_date, days=7)
@@ -74,7 +82,6 @@ def decide(target_date: date | None = None) -> dict:
         calibration=cal,
         weekly_plan_today=weekly_plan_today,
         garmin_today=garmin_today,
-        garmin_yesterday=garmin_yesterday,
         morning_hrv=today_hrv,
         recent_events=recent_events,
         aggressiveness=config["aggressiveness"],
@@ -83,6 +90,7 @@ def decide(target_date: date | None = None) -> dict:
         mesocycle=mesocycle,
         recent_morning_hrvs=morning_hrvs,
         recent_garmin_days=recent_garmin,
+        garmin_data_status=garmin_data_status,
     )
 
     # 9. Run engine

@@ -173,3 +173,32 @@ def test_weekly_plan_round_trip(tmp_db):
     plan = db.get_weekly_plan(date(2026, 5, 19), tmp_db)
     assert plan is not None
     assert plan["sessions"]["mon"] == "Strength_A_upper"
+
+
+def test_replace_activities_idempotent(tmp_db):
+    acts = [
+        {"activity_type": "treadmill_running", "duration_sec": 1800,
+         "avg_hr": 140, "max_hr": 150, "distance_m": 5000.0, "raw": {"x": 1}},
+        {"activity_type": "strength_training", "duration_sec": 1500,
+         "avg_hr": 120, "max_hr": 145, "distance_m": None, "raw": None},
+    ]
+    db.replace_activities_for_date("2026-05-29", acts, tmp_db)
+    db.replace_activities_for_date("2026-05-29", acts, tmp_db)  # rerun same day
+
+    rows = db.get_recent_activities(date(2026, 5, 30), 7, tmp_db)
+    assert len(rows) == 2  # not duplicated to 4
+    assert {r["activity_type"] for r in rows} == {
+        "treadmill_running", "strength_training",
+    }
+    tr = next(r for r in rows if r["activity_type"] == "treadmill_running")
+    assert tr["avg_hr"] == 140
+    assert tr["distance_m"] == 5000.0
+
+
+def test_replace_activities_empty_clears_day(tmp_db):
+    acts = [{"activity_type": "running", "duration_sec": 600,
+             "avg_hr": 130, "max_hr": 140, "distance_m": 2000.0, "raw": None}]
+    db.replace_activities_for_date("2026-05-29", acts, tmp_db)
+    db.replace_activities_for_date("2026-05-29", [], tmp_db)  # later: no activities
+    rows = db.get_recent_activities(date(2026, 5, 30), 7, tmp_db)
+    assert rows == []
